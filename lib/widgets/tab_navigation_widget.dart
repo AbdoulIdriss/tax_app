@@ -15,15 +15,13 @@ class TabNavigationWidget extends StatelessWidget {
     return Container(
       color: Colors.white,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20.0),
+        padding: const EdgeInsets.symmetric(horizontal: 24.0),
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             _buildTab('Person', 0),
-            const SizedBox(width: 30),
             _buildTab('Income', 1),
-            const SizedBox(width: 30),
             _buildTab('Deductions', 2),
-            const SizedBox(width: 30),
             _buildTab('summary', 3),
           ],
         ),

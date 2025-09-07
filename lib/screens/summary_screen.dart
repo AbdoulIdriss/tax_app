@@ -39,7 +39,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: Colors.white,
       body: isLoading ? _buildLoadingState() : _buildContent(),
     );
   }
@@ -258,7 +258,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
                 label,
                 style: const TextStyle(
                   fontSize: 16,
-                  color: Color(0xFF9CA3AF),
+                  color: Color(0xFF6B7280), // Medium grey
                   fontWeight: FontWeight.w400,
                 ),
               ),
@@ -266,7 +266,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
                 'XAF ${_formatAmount(amount)}',
                 style: const TextStyle(
                   fontSize: 16,
-                  color: Color(0xFF1A1A1A),
+                  color: Colors.black, // Pure black
                   fontWeight: FontWeight.w600,
                 ),
               ),

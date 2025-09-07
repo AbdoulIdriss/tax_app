@@ -25,7 +25,7 @@ class _ContentScreenState extends State<ContentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
+      backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 2,
@@ -92,7 +92,7 @@ class _ContentScreenState extends State<ContentScreen> {
       ),
       body: Column(
         children: [
-          const SizedBox(height: 10),
+          const SizedBox(height: 14),
           TabNavigationWidget(
             selectedTabIndex: _selectedTabIndex,
             onTabChanged: (index) {

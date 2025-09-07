@@ -8,6 +8,7 @@ import '../../widgets/bottom_navigation_widget.dart';
 
 import 'chatbot_screen.dart';
 import 'profile_screen.dart';
+import 'news_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -49,16 +50,17 @@ class HomeScreen extends StatelessWidget {
                     Row(
                       children: [
                         Container(
-                          width: 35,
-                          height: 35,
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.account_balance,
-                            color: Color(0xFF4F7EFF),
-                            size: 20,
+                          width: 22,
+                          height: 22,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF4D6CF5),
+                              shape: BoxShape.circle,
+                            ),
+                          child: Image.asset(
+                            'assets/home-logo.png',
+                            width: 20,
+                            height: 20,
+                            fit: BoxFit.contain,
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -144,7 +146,12 @@ class HomeScreen extends StatelessWidget {
                       ),
                       GestureDetector(
                         onTap: () {
-                          print('View all pressed');
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const NewsScreen(),
+                            ),
+                          );
                         },
                         child: const Text(
                           'view all',
@@ -159,8 +166,8 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 10),
 
-                  // News Articles
-                  ...MockNewsData.getNewsArticles().take(3).map((article) => 
+                  // News Articles (show only 2)
+                  ...MockNewsData.getNewsArticles().take(2).map((article) => 
                     Padding(
                       padding: const EdgeInsets.only(bottom: 15),
                       child: NewsArticleWidget(

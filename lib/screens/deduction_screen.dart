@@ -21,7 +21,7 @@ class _DeductionScreenState extends State<DeductionScreen> {
   @override
   Widget build(BuildContext context) {
         return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: Colors.white,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
         child: Column(
@@ -47,7 +47,7 @@ class _DeductionScreenState extends State<DeductionScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xFFF5F5F5),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(

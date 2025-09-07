@@ -16,6 +16,18 @@ class _PersonScreenState extends State<PersonScreen> {
   final _dateController = TextEditingController(text: '11 - 06 - 2025');
   final _addressController = TextEditingController(text: 'Douala Sodiko');
   final _subDivisionController = TextEditingController(text: 'Douala IV');
+  String _selectedSubDivision = 'Douala IV';
+  
+  // Validation state
+  bool _firstNameError = false;
+  bool _lastNameError = false;
+  bool _addressError = false;
+  
+  // Track user input state for dynamic text coloring
+  bool _firstNameHasInput = false;
+  bool _middleNameHasInput = false;
+  bool _lastNameHasInput = false;
+  bool _addressHasInput = false;
 
 
   @override
@@ -40,6 +52,8 @@ class _PersonScreenState extends State<PersonScreen> {
                       'First Name',
                       _firstNameController,
                       'First Name',
+                      hasError: _firstNameError,
+                      hasInput: _firstNameHasInput,
                     ),
                     const SizedBox(height: 20),
                     
@@ -48,6 +62,7 @@ class _PersonScreenState extends State<PersonScreen> {
                       'Middle Name',
                       _middleNameController,
                       'Middle Name',
+                      hasInput: _middleNameHasInput,
                     ),
                     const SizedBox(height: 20),
                     
@@ -56,6 +71,8 @@ class _PersonScreenState extends State<PersonScreen> {
                       'Last Name',
                       _lastNameController,
                       'Last Name',
+                      hasError: _lastNameError,
+                      hasInput: _lastNameHasInput,
                     ),
                     const SizedBox(height: 20),
                     
@@ -77,11 +94,17 @@ class _PersonScreenState extends State<PersonScreen> {
                       _addressController,
                       'Address',
                       prefilled: true,
+                      hasError: _addressError,
+                      hasInput: _addressHasInput,
                     ),
                     const SizedBox(height: 20),
                     
                     // Sub Division Dropdown
                     _buildDropdownField(),
+                    const SizedBox(height: 40),
+                    
+                    // Submit Button
+                    _buildSubmitButton(),
                     const SizedBox(height: 100),
                   ],
                 ),
@@ -120,6 +143,8 @@ class _PersonScreenState extends State<PersonScreen> {
     TextEditingController controller,
     String placeholder, {
     bool prefilled = false,
+    bool hasError = false,
+    bool hasInput = false,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,17 +163,40 @@ class _PersonScreenState extends State<PersonScreen> {
             color: const Color(0xFFF8F9FA),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: Colors.grey.shade200,
-              width: 1,
+              color: hasError ? Colors.red : Colors.grey.shade200,
+              width: hasError ? 2 : 1,
             ),
           ),
           child: TextFormField(
             controller: controller,
             style: TextStyle(
               fontSize: 16,
-              color: prefilled ? Colors.black87 : Colors.grey.shade400,
+              color: hasInput ? Colors.black87 : Colors.grey.shade400,
               fontWeight: FontWeight.w400,
             ),
+            onChanged: (value) {
+              setState(() {
+                // Update input state for dynamic coloring
+                if (controller == _firstNameController) {
+                  _firstNameHasInput = value.trim().isNotEmpty;
+                  if (_firstNameError && value.trim().isNotEmpty) {
+                    _firstNameError = false;
+                  }
+                } else if (controller == _middleNameController) {
+                  _middleNameHasInput = value.trim().isNotEmpty;
+                } else if (controller == _lastNameController) {
+                  _lastNameHasInput = value.trim().isNotEmpty;
+                  if (_lastNameError && value.trim().isNotEmpty) {
+                    _lastNameError = false;
+                  }
+                } else if (controller == _addressController) {
+                  _addressHasInput = value.trim().isNotEmpty;
+                  if (_addressError && value.trim().isNotEmpty) {
+                    _addressError = false;
+                  }
+                }
+              });
+            },
             decoration: InputDecoration(
               hintText: placeholder,
               hintStyle: TextStyle(
@@ -243,7 +291,7 @@ class _PersonScreenState extends State<PersonScreen> {
             ),
           ),
           child: DropdownButtonFormField<String>(
-            initialValue: 'Douala IV',
+            initialValue: _selectedSubDivision,
             style: const TextStyle(
               fontSize: 16,
               color: Colors.black87,
@@ -273,9 +321,23 @@ class _PersonScreenState extends State<PersonScreen> {
                 value: 'Douala II',
                 child: Text('Douala II'),
               ),
+              DropdownMenuItem(
+                value: 'Douala III',
+                child: Text('Douala III'),
+              ),
+              // DropdownMenuItem(
+              //   value: 'Douala IV',
+              //   child: Text('Douala IV'),
+              // ),
+              DropdownMenuItem(
+                value: 'Douala V',
+                child: Text('Douala V'),
+              ),
             ],
             onChanged: (value) {
-              // Handle dropdown change
+              setState(() {
+                _selectedSubDivision = value!;
+              });
             },
           ),
         ),
@@ -283,7 +345,100 @@ class _PersonScreenState extends State<PersonScreen> {
     );
   }
 
+  Widget _buildSubmitButton() {
+    return Container(
+      width: double.infinity,
+      height: 50,
+      child: ElevatedButton(
+        onPressed: () {
+          _submitForm();
+        },
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFF4F7EFF),
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        child: const Text(
+          'Submit',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
 
+  bool _validateForm() {
+    bool isValid = true;
+    
+    setState(() {
+      // Check first name
+      _firstNameError = _firstNameController.text.trim().isEmpty;
+      if (_firstNameError) isValid = false;
+      
+      // Check last name
+      _lastNameError = _lastNameController.text.trim().isEmpty;
+      if (_lastNameError) isValid = false;
+      
+      // Check address
+      _addressError = _addressController.text.trim().isEmpty;
+      if (_addressError) isValid = false;
+    });
+    
+    return isValid;
+  }
+
+  void _submitForm() {
+    if (_validateForm()) {
+      // Form is valid, proceed with submission
+      _resetForm();
+    } else {
+      // Form has errors, show error message
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please fill in all required fields'),
+          backgroundColor: Colors.red,
+          duration: Duration(seconds: 3),
+        ),
+      );
+    }
+  }
+
+  void _resetForm() {
+    setState(() {
+      _firstNameController.clear();
+      _middleNameController.clear();
+      _lastNameController.clear();
+      _dateController.text = '11 - 06 - 2025';
+      _addressController.text = 'Douala Sodiko';
+      _subDivisionController.text = 'Douala IV';
+      _selectedSubDivision = 'Douala IV';
+      
+      // Clear error states
+      _firstNameError = false;
+      _lastNameError = false;
+      _addressError = false;
+      
+      // Clear input states
+      _firstNameHasInput = false;
+      _middleNameHasInput = false;
+      _lastNameHasInput = false;
+      _addressHasInput = false;
+    });
+    
+    // Show success message
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Form submitted and reset successfully!'),
+        backgroundColor: Colors.green,
+        duration: Duration(seconds: 2),
+      ),
+    );
+  }
 
   void _selectDate() async {
     final DateTime? picked = await showDatePicker(

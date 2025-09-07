@@ -28,37 +28,50 @@ class BottomNavigationWidget extends StatelessWidget {
         children: [
           // Top indicator line
           Container(
-            height: 3,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Container(
-                    color: currentIndex == 0 ? const Color(0xFF4F7EFF) : Colors.transparent,
+            height: 2,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    width: 50,
+                    height: 2,
+                    decoration: BoxDecoration(
+                      color: currentIndex == 0 ? const Color(0xFF4F7EFF) : Colors.transparent,
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: Container(
-                    color: currentIndex == 1 ? const Color(0xFF4F7EFF) : Colors.transparent,
+                  Container(
+                    width: 50,
+                    height: 2,
+                    decoration: BoxDecoration(
+                      color: currentIndex == 1 ? const Color(0xFF4F7EFF) : Colors.transparent,
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: Container(
-                    color: currentIndex == 2 ? const Color(0xFF4F7EFF) : Colors.transparent,
+                  Container(
+                    width: 50,
+                    height: 2,
+                    decoration: BoxDecoration(
+                      color: currentIndex == 2 ? const Color(0xFF4F7EFF) : Colors.transparent,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           
           // Navigation items
           Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _buildBottomNavItem(Icons.home_outlined, 0),
-                _buildBottomNavItem(Icons.psychology_outlined, 1),
-                _buildBottomNavItem(Icons.person_outline, 2),
-              ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildBottomNavItem('assets/home.png', 0),
+                  _buildBottomNavItem('assets/chatbot.png', 1),
+                  _buildBottomNavItem('assets/person.png', 2),
+                ],
+              ),
             ),
           ),
         ],
@@ -66,21 +79,28 @@ class BottomNavigationWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildBottomNavItem(IconData icon, int index) {
+  Widget _buildBottomNavItem(String assetPath, int index) {
     final isActive = currentIndex == index;
     
     return GestureDetector(
       onTap: () {
         onTap?.call(index);
       },
-      child: Container(
+      child: SizedBox(
         width: 60,
         height: 60,
         child: Center(
-          child: Icon(
-            icon,
-            color: isActive ? const Color(0xFF4F7EFF) : Colors.grey.shade400,
-            size: 28,
+          child: ColorFiltered(
+            colorFilter: ColorFilter.mode(
+              isActive ? const Color(0xFF4F7EFF) : Colors.grey.shade400,
+              BlendMode.srcIn,
+            ),
+            child: Image.asset(
+              assetPath,
+              width: 28,
+              height: 28,
+              fit: BoxFit.contain,
+            ),
           ),
         ),
       ),
