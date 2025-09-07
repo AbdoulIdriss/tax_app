@@ -44,9 +44,11 @@ class _ContentScreenState extends State<ContentScreen> {
                   children: [
                     GestureDetector(
                       onTap: () {
-                        setState(() {
-                          _isTotalDueSelected = true;
-                        });
+                        if (!_isTotalDueSelected) {
+                          setState(() {
+                            _isTotalDueSelected = true;
+                          });
+                        }
                       },
                       child: Text(
                         'Total Due',
@@ -60,9 +62,11 @@ class _ContentScreenState extends State<ContentScreen> {
                     const SizedBox(width: 20),
                     GestureDetector(
                       onTap: () {
-                        setState(() {
-                          _isTotalDueSelected = false;
-                        });
+                        if (_isTotalDueSelected) {
+                          setState(() {
+                            _isTotalDueSelected = false;
+                          });
+                        }
                       },
                       child: Text(
                         'Total refund',
@@ -96,9 +100,11 @@ class _ContentScreenState extends State<ContentScreen> {
           TabNavigationWidget(
             selectedTabIndex: _selectedTabIndex,
             onTabChanged: (index) {
-              setState(() {
-                _selectedTabIndex = index;
-              });
+              if (_selectedTabIndex != index) {
+                setState(() {
+                  _selectedTabIndex = index;
+                });
+              }
             },
           ),
           // Tab Content
@@ -111,9 +117,11 @@ class _ContentScreenState extends State<ContentScreen> {
       bottomNavigationBar: BottomNavigationWidget(
         currentIndex: _bottomNavIndex,
         onTap: (index) {
-          setState(() {
-            _bottomNavIndex = index;
-          });
+          if (_bottomNavIndex != index) {
+            setState(() {
+              _bottomNavIndex = index;
+            });
+          }
           _handleBottomNavigation(index);
         },
       ),
@@ -133,42 +141,6 @@ class _ContentScreenState extends State<ContentScreen> {
       default:
         return const PersonScreen();
     }
-  }
-
-  Widget _buildPlaceholderTab(String tabName) {
-    return Container(
-      width: double.infinity,
-      color: Colors.white,
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.construction,
-              size: 64,
-              color: Colors.grey.shade400,
-            ),
-            const SizedBox(height: 20),
-            Text(
-              '$tabName Screen',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w600,
-                color: Colors.grey.shade600,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'Coming Soon...',
-              style: TextStyle(
-                fontSize: 16,
-                color: Colors.grey.shade500,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   void _handleBottomNavigation(int index) {

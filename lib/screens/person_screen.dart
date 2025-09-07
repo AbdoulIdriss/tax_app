@@ -15,7 +15,6 @@ class _PersonScreenState extends State<PersonScreen> {
   final _lastNameController = TextEditingController();
   final _dateController = TextEditingController(text: '11 - 06 - 2025');
   final _addressController = TextEditingController(text: 'Douala Sodiko');
-  final _subDivisionController = TextEditingController(text: 'Douala IV');
   String _selectedSubDivision = 'Douala IV';
   
   // Validation state
@@ -52,6 +51,7 @@ class _PersonScreenState extends State<PersonScreen> {
                       'First Name',
                       _firstNameController,
                       'First Name',
+                      key: const ValueKey('first_name'),
                       hasError: _firstNameError,
                       hasInput: _firstNameHasInput,
                     ),
@@ -142,11 +142,13 @@ class _PersonScreenState extends State<PersonScreen> {
     String label,
     TextEditingController controller,
     String placeholder, {
+    Key? key,
     bool prefilled = false,
     bool hasError = false,
     bool hasInput = false,
   }) {
     return Column(
+      key: key,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
@@ -175,33 +177,56 @@ class _PersonScreenState extends State<PersonScreen> {
               fontWeight: FontWeight.w400,
             ),
             onChanged: (value) {
-              setState(() {
-                // Update input state for dynamic coloring
-                if (controller == _firstNameController) {
-                  _firstNameHasInput = value.trim().isNotEmpty;
-                  if (_firstNameError && value.trim().isNotEmpty) {
-                    _firstNameError = false;
-                  }
-                } else if (controller == _middleNameController) {
-                  _middleNameHasInput = value.trim().isNotEmpty;
-                } else if (controller == _lastNameController) {
-                  _lastNameHasInput = value.trim().isNotEmpty;
-                  if (_lastNameError && value.trim().isNotEmpty) {
-                    _lastNameError = false;
-                  }
-                } else if (controller == _addressController) {
-                  _addressHasInput = value.trim().isNotEmpty;
-                  if (_addressError && value.trim().isNotEmpty) {
-                    _addressError = false;
-                  }
+              // Optimize setState calls - only update when necessary
+              final hasContent = value.trim().isNotEmpty;
+              bool needsUpdate = false;
+              
+              if (controller == _firstNameController) {
+                if (_firstNameHasInput != hasContent || (_firstNameError && hasContent)) {
+                  needsUpdate = true;
                 }
-              });
+              } else if (controller == _middleNameController) {
+                if (_middleNameHasInput != hasContent) {
+                  needsUpdate = true;
+                }
+              } else if (controller == _lastNameController) {
+                if (_lastNameHasInput != hasContent || (_lastNameError && hasContent)) {
+                  needsUpdate = true;
+                }
+              } else if (controller == _addressController) {
+                if (_addressHasInput != hasContent || (_addressError && hasContent)) {
+                  needsUpdate = true;
+                }
+              }
+              
+              if (needsUpdate) {
+                setState(() {
+                  if (controller == _firstNameController) {
+                    _firstNameHasInput = hasContent;
+                    if (_firstNameError && hasContent) {
+                      _firstNameError = false;
+                    }
+                  } else if (controller == _middleNameController) {
+                    _middleNameHasInput = hasContent;
+                  } else if (controller == _lastNameController) {
+                    _lastNameHasInput = hasContent;
+                    if (_lastNameError && hasContent) {
+                      _lastNameError = false;
+                    }
+                  } else if (controller == _addressController) {
+                    _addressHasInput = hasContent;
+                    if (_addressError && hasContent) {
+                      _addressError = false;
+                    }
+                  }
+                });
+              }
             },
             decoration: InputDecoration(
               hintText: placeholder,
-              hintStyle: TextStyle(
+              hintStyle: const TextStyle(
                 fontSize: 16,
-                color: Colors.grey.shade400,
+                color: Colors.grey,
                 fontWeight: FontWeight.w400,
               ),
               contentPadding: const EdgeInsets.symmetric(
@@ -221,7 +246,7 @@ class _PersonScreenState extends State<PersonScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'date of brith',
+          'Date of Birth',
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -325,19 +350,17 @@ class _PersonScreenState extends State<PersonScreen> {
                 value: 'Douala III',
                 child: Text('Douala III'),
               ),
-              // DropdownMenuItem(
-              //   value: 'Douala IV',
-              //   child: Text('Douala IV'),
-              // ),
               DropdownMenuItem(
                 value: 'Douala V',
                 child: Text('Douala V'),
               ),
             ],
             onChanged: (value) {
-              setState(() {
-                _selectedSubDivision = value!;
-              });
+              if (value != null && value != _selectedSubDivision) {
+                setState(() {
+                  _selectedSubDivision = value;
+                });
+              }
             },
           ),
         ),
@@ -373,21 +396,23 @@ class _PersonScreenState extends State<PersonScreen> {
   }
 
   bool _validateForm() {
-    bool isValid = true;
+    // Check validation without setState first
+    final firstNameEmpty = _firstNameController.text.trim().isEmpty;
+    final lastNameEmpty = _lastNameController.text.trim().isEmpty;
+    final addressEmpty = _addressController.text.trim().isEmpty;
     
-    setState(() {
-      // Check first name
-      _firstNameError = _firstNameController.text.trim().isEmpty;
-      if (_firstNameError) isValid = false;
-      
-      // Check last name
-      _lastNameError = _lastNameController.text.trim().isEmpty;
-      if (_lastNameError) isValid = false;
-      
-      // Check address
-      _addressError = _addressController.text.trim().isEmpty;
-      if (_addressError) isValid = false;
-    });
+    final bool isValid = !firstNameEmpty && !lastNameEmpty && !addressEmpty;
+    
+    // Only setState if error states need to change
+    if (_firstNameError != firstNameEmpty || 
+        _lastNameError != lastNameEmpty || 
+        _addressError != addressEmpty) {
+      setState(() {
+        _firstNameError = firstNameEmpty;
+        _lastNameError = lastNameEmpty;
+        _addressError = addressEmpty;
+      });
+    }
     
     return isValid;
   }
@@ -415,7 +440,6 @@ class _PersonScreenState extends State<PersonScreen> {
       _lastNameController.clear();
       _dateController.text = '11 - 06 - 2025';
       _addressController.text = 'Douala Sodiko';
-      _subDivisionController.text = 'Douala IV';
       _selectedSubDivision = 'Douala IV';
       
       // Clear error states
@@ -448,10 +472,13 @@ class _PersonScreenState extends State<PersonScreen> {
       lastDate: DateTime.now(),
     );
     if (picked != null) {
-      setState(() {
-        _dateController.text = 
-            '${picked.day.toString().padLeft(2, '0')} - ${picked.month.toString().padLeft(2, '0')} - ${picked.year}';
-      });
+      final newDateText = '${picked.day.toString().padLeft(2, '0')} - ${picked.month.toString().padLeft(2, '0')} - ${picked.year}';
+      // Only update if date actually changed
+      if (_dateController.text != newDateText) {
+        setState(() {
+          _dateController.text = newDateText;
+        });
+      }
     }
   }
 
@@ -462,7 +489,6 @@ class _PersonScreenState extends State<PersonScreen> {
     _lastNameController.dispose();
     _dateController.dispose();
     _addressController.dispose();
-    _subDivisionController.dispose();
     super.dispose();
   }
 }

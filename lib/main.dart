@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-// import 'package:tax_app/screens/auth_screen.dart';
 import 'package:tax_app/screens/pages/home_screen.dart';
 
 void main() {

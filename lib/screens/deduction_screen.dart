@@ -35,6 +35,8 @@ class _DeductionScreenState extends State<DeductionScreen> {
                   final deduction = deductionItems[index];
                   return _buildDeductionCard(deduction);
                 },
+                // Add key for better performance
+                key: const ValueKey('deduction_list'),
               ),
             ),
           ],
@@ -377,20 +379,24 @@ class _DeductionScreenState extends State<DeductionScreen> {
 
   void _simulateFileUpload(DeductionItem deduction) {
     // Simulate file upload
-    setState(() {
-      final index = deductionItems.indexWhere((item) => item.id == deduction.id);
-      if (index != -1) {
-        deductionItems[index] = DeductionItem(
-          id: deduction.id,
-          title: deduction.title,
-          description: deduction.description,
-          icon: deduction.icon,
-          status: DeductionStatus.uploaded,
-          uploadedFileName: '${deduction.title.toLowerCase().replaceAll(' ', '_')}.pdf',
-          uploadDate: DateTime.now(),
-        );
+    final index = deductionItems.indexWhere((item) => item.id == deduction.id);
+    if (index != -1) {
+      // Only setState if item actually exists and needs updating
+      final currentItem = deductionItems[index];
+      if (currentItem.status != DeductionStatus.uploaded) {
+        setState(() {
+          deductionItems[index] = DeductionItem(
+            id: deduction.id,
+            title: deduction.title,
+            description: deduction.description,
+            icon: deduction.icon,
+            status: DeductionStatus.uploaded,
+            uploadedFileName: '${deduction.title.toLowerCase().replaceAll(' ', '_')}.pdf',
+            uploadDate: DateTime.now(),
+          );
+        });
       }
-    });
+    }
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(

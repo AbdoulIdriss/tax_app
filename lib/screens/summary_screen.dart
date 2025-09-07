@@ -28,12 +28,15 @@ class _SummaryScreenState extends State<SummaryScreen> {
     // Randomly show error or normal state for demo
     final hasError = DateTime.now().millisecond % 3 == 0; // 33% chance of error
     
-    setState(() {
-      taxSummary = hasError 
-          ? MockSummaryData.getErrorTaxSummary()
-          : MockSummaryData.getNormalTaxSummary();
-      isLoading = false;
-    });
+    // Only setState if widget is still mounted
+    if (mounted) {
+      setState(() {
+        taxSummary = hasError 
+            ? MockSummaryData.getErrorTaxSummary()
+            : MockSummaryData.getNormalTaxSummary();
+        isLoading = false;
+      });
+    }
   }
 
   @override

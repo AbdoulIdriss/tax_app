@@ -40,6 +40,8 @@ class _IncomeScreenState extends State<IncomeScreen> {
                   final income = incomeRevenues[index];
                   return _buildIncomeCategoryCard(income);
                 },
+                // Add key for better performance
+                key: const ValueKey('income_list'),
               ),
             ),
           ],
@@ -75,9 +77,13 @@ class _IncomeScreenState extends State<IncomeScreen> {
           InkWell(
             onTap: () {
               if (revenue.status == IncomeStatus.pending) {
-                setState(() {
-                  expandedStates[revenue.id] = !isExpanded;
-                });
+                // Only setState if expansion state actually changes
+                final newExpandedState = !isExpanded;
+                if (expandedStates[revenue.id] != newExpandedState) {
+                  setState(() {
+                    expandedStates[revenue.id] = newExpandedState;
+                  });
+                }
               }
             },
             borderRadius: BorderRadius.circular(12),
